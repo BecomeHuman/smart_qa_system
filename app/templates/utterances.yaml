@@ -1,0 +1,22 @@
+业务_智能问数:
+  time_range: "您还没告诉我时间范围呢，例如最近7天或上个月。"
+  metric: "请问要查询哪个指标？比如销售额或者订单量。"
+  dimension: "建议加上分析维度哦，比如按地区或产品类别。"
+  _final_reply: "根据 {time_range} 的 {metric} 按 {dimension} 维度查询，结果为 1,250 万。"
+
+业务_商业分析:
+  analysis_type: "需要趋势分析、归因分析还是对比分析呢？"
+  time_range: "请告诉我需要分析的时间范围。"
+  dimension: "按哪个维度分析呢？比如产品、地区。"
+  _final_reply: "{analysis_type}结果（{time_range}，按{dimension}维度）：同比增长 15%。"
+
+业务_活动策略:
+  activity_type: "需要什么类型的活动建议？扫码、促销还是其他？"
+  target_group: "目标用户群体是哪些？"
+  activity_mechanism: "倾向哪种活动机制？红包、积分还是抽奖？"
+  _final_reply: "推荐{activity_type}方案：面向{target_group}，采用{activity_mechanism}机制，预估 ROI 3.5。"
+
+业务_风险评估:
+  risk_type: "请问需要评估哪种风险？信用、市场还是操作风险？"
+  target: "评估对象是哪个业务或区域？"
+  _final_reply: "{target}的{risk_type}评估结果：整体风险等级为中等，建议持续监控。"

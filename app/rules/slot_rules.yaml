@@ -1,0 +1,38 @@
+slots:
+  - intent: "业务_智能问数"
+    required_slots:
+      - time_range
+      - metric
+      - dimension
+    missing_prompts:
+      time_range: "请问要查询哪个时间段的数据？例如最近7天、上个月。"
+      metric: "您想查看哪个指标？例如销售额、利润、订单量。"
+      dimension: "需要按哪个维度分析？例如地区、产品类别。"
+
+  - intent: "业务_商业分析"
+    required_slots:
+      - analysis_type
+      - time_range
+      - dimension
+    missing_prompts:
+      analysis_type: "请问需要哪种类型的分析？趋势分析、归因分析还是对比分析？"
+      time_range: "请问分析的时间范围是？"
+      dimension: "需要按哪个维度进行分析？"
+
+  - intent: "业务_活动策略"
+    required_slots:
+      - activity_type
+      - target_group
+      - activity_mechanism
+    missing_prompts:
+      activity_type: "需要什么类型的活动建议？扫码活动、促销活动还是其他？"
+      target_group: "目标用户群体是？例如全量用户、新用户、高价值用户。"
+      activity_mechanism: "您倾向哪种活动机制？例如扫码红包、积分兑换、抽奖。"
+
+  - intent: "业务_风险评估"
+    required_slots:
+      - risk_type
+      - target
+    missing_prompts:
+      risk_type: "需要评估哪种风险？信用风险、市场风险还是操作风险？"
+      target: "评估对象是？例如全业务、华东区、某产品线。"

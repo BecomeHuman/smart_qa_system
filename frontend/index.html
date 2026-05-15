@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能填槽对话系统 - 测试面板</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 登录页 -->
+    <div id="login-page" class="flex items-center justify-center min-h-screen">
+        <div class="bg-white p-8 rounded-lg shadow-lg w-96">
+            <h1 class="text-2xl font-bold text-center mb-6">🔐 测试面板登录</h1>
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">用户名</label>
+                <input id="login-username" type="text" value="admin"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-1">密码</label>
+                <input id="login-password" type="password" value="admin"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <button onclick="login()"
+                class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition">登 录</button>
+            <p id="login-error" class="text-red-500 text-sm mt-3 text-center hidden"></p>
+        </div>
+    </div>
+
+    <!-- 主页面 -->
+    <div id="main-page" class="hidden">
+        <!-- 顶部导航 -->
+        <nav class="bg-white shadow-sm border-b">
+            <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+                <h1 class="text-xl font-bold text-gray-800">🧪 智能填槽对话系统 — 测试面板</h1>
+                <div class="flex items-center gap-4">
+                    <span class="text-sm text-gray-500">已登录</span>
+                    <button onclick="logout()" class="text-sm text-red-500 hover:text-red-700">退出</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 左侧：配置面板 -->
+            <div class="lg:col-span-1 space-y-4">
+                <!-- 大模型配置 -->
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <h2 class="font-bold text-lg mb-3">⚙️ 大模型配置</h2>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600">API Key</label>
+                            <input id="config-apikey" type="password"
+                                class="w-full px-3 py-1.5 border rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600">模型名称</label>
+                            <input id="config-model" type="text" value="deepseek-chat"
+                                class="w-full px-3 py-1.5 border rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        </div>
+                        <button onclick="saveConfig()"
+                            class="w-full bg-blue-600 text-white text-sm py-1.5 rounded hover:bg-blue-700 transition">保存配置</button>
+                    </div>
+                </div>
+
+                <!-- 回复模式 -->
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <h2 class="font-bold text-lg mb-3">💬 回复模式</h2>
+                    <select id="reply-mode" onchange="saveReplyMode()"
+                        class="w-full px-3 py-2 border rounded text-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        <option value="llm_free">🤖 大模型自由发挥</option>
+                        <option value="fixed_utterance">📝 固定话术模板</option>
+                    </select>
+                </div>
+
+                <!-- 意图提示词编辑 -->
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <h2 class="font-bold text-lg mb-3">
+                        📋 意图提示词
+                        <button onclick="loadPrompt()" class="text-xs text-blue-500 ml-2">刷新</button>
+                    </h2>
+                    <textarea id="prompt-editor" rows="8"
+                        class="w-full px-3 py-2 border rounded text-sm font-mono focus:outline-none focus:ring-1 focus:ring-blue-500"></textarea>
+                    <button onclick="savePrompt()"
+                        class="w-full mt-2 bg-green-600 text-white text-sm py-1.5 rounded hover:bg-green-700 transition">保存提示词</button>
+                </div>
+            </div>
+
+            <!-- 右侧：对话测试区 -->
+            <div class="lg:col-span-2 space-y-4">
+                <!-- 对话面板 -->
+                <div class="bg-white rounded-lg shadow" style="height: 500px;">
+                    <div class="flex flex-col h-full">
+                        <div class="p-3 border-b font-bold text-gray-700">💬 多轮对话测试</div>
+                        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+                        <div class="p-3 border-t flex gap-2">
+                            <input id="chat-input" type="text" placeholder="输入测试语句..."
+                                onkeydown="if(event.key==='Enter') sendMessage()"
+                                class="flex-1 px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
+                            <button onclick="sendMessage()"
+                                class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm transition">发送</button>
+                            <button onclick="newSession()"
+                                class="px-3 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 text-sm transition">新会话</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 槽位状态面板 -->
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <h2 class="font-bold text-lg mb-3">📊 当前槽位状态</h2>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <span class="text-gray-500">Session ID: </span>
+                            <span id="session-id" class="font-mono text-xs">-</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">意图: </span>
+                            <span id="current-intent" class="font-bold">-</span>
+                        </div>
+                        <div class="col-span-2">
+                            <span class="text-gray-500">已填槽位: </span>
+                            <pre id="filled-slots" class="mt-1 bg-gray-50 p-2 rounded text-xs font-mono">{}</pre>
+                        </div>
+                        <div class="col-span-2">
+                            <span class="text-gray-500">缺失槽位: </span>
+                            <span id="missing-slots" class="text-orange-600 font-bold">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let authHeader = null;
+        let currentSessionId = null;
+
+        // ── 登录 ──
+        function login() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            authHeader = 'Basic ' + btoa(username + ':' + password);
+
+            fetch('/admin/config', { headers: { 'Authorization': authHeader } })
+                .then(r => {
+                    if (r.ok) {
+                        document.getElementById('login-page').classList.add('hidden');
+                        document.getElementById('main-page').classList.remove('hidden');
+                        document.getElementById('login-error').classList.add('hidden');
+                        loadConfig();
+                        loadPrompt();
+                    } else {
+                        document.getElementById('login-error').classList.remove('hidden');
+                        document.getElementById('login-error').textContent = '登录失败，请检查用户名和密码';
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('login-error').classList.remove('hidden');
+                    document.getElementById('login-error').textContent = '连接失败，请确认服务已启动';
+                });
+        }
+
+        function logout() {
+            authHeader = null;
+            currentSessionId = null;
+            document.getElementById('main-page').classList.add('hidden');
+            document.getElementById('login-page').classList.remove('hidden');
+        }
+
+        // ── 配置 ──
+        function loadConfig() {
+            fetch('/admin/config', { headers: { 'Authorization': authHeader } })
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('config-model').value = data.model || 'deepseek-chat';
+                    document.getElementById('reply-mode').value = data.reply_mode || 'llm_free';
+                });
+        }
+
+        function saveConfig() {
+            const body = {
+                api_key: document.getElementById('config-apikey').value || undefined,
+                model: document.getElementById('config-model').value,
+            };
+            fetch('/admin/config', {
+                method: 'POST',
+                headers: { 'Authorization': authHeader, 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+            }).then(r => r.json()).then(d => alert('配置已保存: ' + JSON.stringify(d)));
+        }
+
+        function saveReplyMode() {
+            const mode = document.getElementById('reply-mode').value;
+            fetch('/admin/config', {
+                method: 'POST',
+                headers: { 'Authorization': authHeader, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ reply_mode: mode }),
+            }).then(r => r.json()).then(d => console.log('模式切换:', d));
+        }
+
+        // ── 提示词 ──
+        function loadPrompt() {
+            fetch('/admin/prompts/intent', { headers: { 'Authorization': authHeader } })
+                .then(r => r.json())
+                .then(data => { document.getElementById('prompt-editor').value = data.content || ''; });
+        }
+
+        function savePrompt() {
+            const content = document.getElementById('prompt-editor').value;
+            fetch('/admin/prompts/intent', {
+                method: 'POST',
+                headers: { 'Authorization': authHeader, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content }),
+            }).then(r => r.json()).then(() => alert('提示词已保存并热更新'));
+        }
+
+        // ── 对话 ──
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+            input.value = '';
+
+            addChatBubble('user', message);
+
+            const body = {
+                message: message,
+                session_id: currentSessionId,
+            };
+
+            fetch('/v1/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+            })
+                .then(r => r.json())
+                .then(data => {
+                    currentSessionId = data.session_id;
+                    addChatBubble('assistant', data.reply, data);
+                    updateSlotPanel(data);
+                })
+                .catch(err => addChatBubble('assistant', '请求失败: ' + err.message));
+        }
+
+        function addChatBubble(role, text, meta) {
+            const container = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = 'p-3 rounded-lg max-w-[80%] ' + (
+                role === 'user'
+                    ? 'bg-blue-100 ml-auto text-right'
+                    : 'bg-gray-100 mr-auto'
+            );
+            let html = `<div class="text-xs font-bold mb-1">${role === 'user' ? '🧑 你' : '🤖 助手'}</div>`;
+            html += `<div class="text-sm">${text}</div>`;
+            if (meta) {
+                html += `<div class="text-xs text-gray-400 mt-2">
+                    intent: <span class="font-bold">${meta.intent}</span>
+                    ${meta.is_finished ? '<span class="text-green-500"> ✅ 完成</span>' : '<span class="text-orange-500"> 🔄 追问中</span>'}
+                </div>`;
+            }
+            div.innerHTML = html;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function updateSlotPanel(data) {
+            document.getElementById('session-id').textContent = data.session_id;
+            document.getElementById('current-intent').textContent = data.intent;
+            document.getElementById('filled-slots').textContent = JSON.stringify(data.updated_slots, null, 2);
+            document.getElementById('missing-slots').textContent =
+                data.missing_slots.length > 0 ? data.missing_slots.join(', ') : '无（已填满）';
+        }
+
+        function newSession() {
+            currentSessionId = null;
+            document.getElementById('chat-messages').innerHTML = '';
+            document.getElementById('session-id').textContent = '-';
+            document.getElementById('current-intent').textContent = '-';
+            document.getElementById('filled-slots').textContent = '{}';
+            document.getElementById('missing-slots').textContent = '-';
+        }
+    </script>
+</body>
+</html>
