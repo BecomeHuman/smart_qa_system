@@ -1,4 +1,4 @@
-# {{PROJECT_NAME}}
+# {{smart_qa_system}}
 
 基于 DeepSeek + FastAPI 的智能多轮填槽对话系统。
 
